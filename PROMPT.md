@@ -21,19 +21,19 @@ Sections change with square-pixel dissolves. The pomegranate bottle is one share
 
 | Asset | URL | Use |
 |---|---|---|
-| Hero poster | `https://cdn.jsdelivr.net/gh/pinkigd/ruby-press@v1/raw/cut/hero-poster.webp` | Full-screen `<img>`, object-fit cover, under the hero canvas. Preload it. |
-| Clip A | `https://cdn.jsdelivr.net/gh/pinkigd/ruby-press@v1/raw/hero-a.mp4` | H.264, 1280×720, ~96 frames: a whole pomegranate floats, then splits open. Scroll-scrubbed. |
-| Clip B | `https://cdn.jsdelivr.net/gh/pinkigd/ruby-press@v1/ruby/hero-b.mp4` | H.264, 1280×720, ~96 frames: juice pours into a clear bottle. Last frame: the bottle stands centred. Scroll-scrubbed. |
-| Story loop | `https://cdn.jsdelivr.net/gh/pinkigd/ruby-press@v1/ruby/story.mp4` | 1280×720. A hand pours the Life bottle into a glass on a wooden board, next to a split pomegranate; plain cream background (#E7DAC9), with the subject in the left half and empty cream on the right. Muted, loop, playsinline, object-fit cover, object-position 30% 50%. |
-| Pomegranate bottle | `https://cdn.jsdelivr.net/gh/pinkigd/ruby-press@v1/ruby/cut/bottle-pomegranate.webp` | Transparent, 362×714. The cap is the top 9.94% of the image. |
-| Life bottle | `https://cdn.jsdelivr.net/gh/pinkigd/ruby-press@v1/ruby/cut/bottle-life.webp` | Transparent, 321×961. The cap is the top 9.89%. |
-| Valencia Orange bottle | `https://cdn.jsdelivr.net/gh/pinkigd/ruby-press@v1/ruby/cut/bottle-orange.webp` | Transparent, 493×1619. White cap; the cap is the top 8.0%. |
-| Alphonso Mango bottle | `https://cdn.jsdelivr.net/gh/pinkigd/ruby-press@v1/ruby/cut/bottle-mango.webp` | Transparent, 595×1738. Black cap; the cap is the top 8.75%. |
-| Fruit 1 | `https://cdn.jsdelivr.net/gh/pinkigd/ruby-press@v1/raw/cut/pom-quarter.webp` | 498×441 |
-| Fruit 2 | `https://cdn.jsdelivr.net/gh/pinkigd/ruby-press@v1/raw/cut/strawberry.webp` | 451×472 |
-| Fruit 3 | `https://cdn.jsdelivr.net/gh/pinkigd/ruby-press@v1/raw/cut/blueberries.webp` | 428×392 |
-| Fruit 4 | `https://cdn.jsdelivr.net/gh/pinkigd/ruby-press@v1/raw/cut/arils.webp` | 598×406 |
-| Fruit 5 | `https://cdn.jsdelivr.net/gh/pinkigd/ruby-press@v1/raw/cut/banana.webp` | 443×431 |
+| Hero poster | `https://cdn.jsdelivr.net/gh/pinkigd/ruby-press@main/raw/cut/hero-poster.webp` | Full-screen `<img>`, object-fit cover, under the hero canvas. Preload it. |
+| Clip A | `https://cdn.jsdelivr.net/gh/pinkigd/ruby-press@main/raw/hero-a.mp4` | H.264, 1280×720, ~96 frames: a whole pomegranate floats, then splits open. Scroll-scrubbed. |
+| Clip B | `https://cdn.jsdelivr.net/gh/pinkigd/ruby-press@main/ruby/hero-b.mp4` | H.264, 1280×720, ~96 frames: juice pours into a clear bottle. Last frame: the bottle stands centred. Scroll-scrubbed. |
+| Story loop | `https://cdn.jsdelivr.net/gh/pinkigd/ruby-press@main/ruby/story.mp4` | 1280×720. A hand pours the Life bottle into a glass on a wooden board, next to a split pomegranate; plain cream background (#E7DAC9), with the subject in the left half and empty cream on the right. Muted, loop, playsinline, object-fit cover, object-position 30% 50%. |
+| Pomegranate bottle | `https://cdn.jsdelivr.net/gh/pinkigd/ruby-press@main/ruby/cut/bottle-pomegranate.webp` | Transparent, 362×714. The cap is the top 9.94% of the image. |
+| Life bottle | `https://cdn.jsdelivr.net/gh/pinkigd/ruby-press@main/ruby/cut/bottle-life.webp` | Transparent, 321×961. The cap is the top 9.89%. |
+| Valencia Orange bottle | `https://cdn.jsdelivr.net/gh/pinkigd/ruby-press@main/ruby/cut/bottle-orange.webp` | Transparent, 493×1619. White cap; the cap is the top 8.0%. |
+| Alphonso Mango bottle | `https://cdn.jsdelivr.net/gh/pinkigd/ruby-press@main/ruby/cut/bottle-mango.webp` | Transparent, 595×1738. Black cap; the cap is the top 8.75%. |
+| Fruit 1 | `https://cdn.jsdelivr.net/gh/pinkigd/ruby-press@main/raw/cut/pom-quarter.webp` | 498×441 |
+| Fruit 2 | `https://cdn.jsdelivr.net/gh/pinkigd/ruby-press@main/raw/cut/strawberry.webp` | 451×472 |
+| Fruit 3 | `https://cdn.jsdelivr.net/gh/pinkigd/ruby-press@main/raw/cut/blueberries.webp` | 428×392 |
+| Fruit 4 | `https://cdn.jsdelivr.net/gh/pinkigd/ruby-press@main/raw/cut/arils.webp` | 598×406 |
+| Fruit 5 | `https://cdn.jsdelivr.net/gh/pinkigd/ruby-press@main/raw/cut/banana.webp` | 443×431 |
 
 In clip B's last frame (1280×720) the bottle is centred at x = 640.5, its base is at y = 665, and its body is 192 px wide. Clip B has a small ✦ generator watermark at x = 1160, y = 600. Clip A is clean. The story clip has a very faint ghost of the same mark at the same spot (radius 30).
 
