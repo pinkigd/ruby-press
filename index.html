@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ruby Press — Cold-Pressed (concept)</title>
+<meta name="description" content="A scroll-driven concept landing page for Ruby Press, a fictional cold-pressed juice brand. Concept project by Pinki AI Studio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Doto:wght@500..900&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="raw/cut/hero-poster.webp">
+<style>
+/* ── tokens ──────────────────────────────────────────────
+   pulp  #E8DCC8  hero (matches the footage)
+   chill #EEF1F0  fridge-cold stage + light type
+   seed  #F2D9D6  pomegranate-seed pink, orbit stage
+   wine  #1C0609  carousel
+   juice #C8102E  accent: focus, live states
+   ink   #2B0A10  type
+   Archivo (variable width) = display + body; Doto (dot matrix) = inkjet batch labels */
+:root{
+  --u:min(calc(100vw / 1440),calc(100vh / 900));
+  --pulp:#E8DCC8;--chill:#EEF1F0;--seed:#F2D9D6;--wine:#1C0609;--juice:#C8102E;--ink:#2B0A10;--ink2:#5B2A33;
+}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;background:var(--pulp);
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;color:var(--ink);
+  font-family:Archivo,system-ui,sans-serif}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--juice);outline-offset:3px}
+#stage{position:fixed;inset:0;overflow:hidden}
+.layer{position:absolute;inset:0;pointer-events:none}
+canvas.layer{width:100%;height:100%;display:block}
+#dissA,#dissB{image-rendering:pixelated}
+#heroImg{width:100%;height:100%;object-fit:cover;display:block}
+.abs{position:absolute;left:0;top:0;margin:0;white-space:nowrap;will-change:transform,opacity}
+.img{position:absolute;left:0;top:0;background-size:100% 100%;background-repeat:no-repeat;will-change:transform,opacity;transform-origin:50% 50%}
+
+/* type roles */
+.dot{font-family:Doto,ui-monospace,monospace;font-weight:800;text-transform:uppercase;letter-spacing:.08em;line-height:1}
+.disp{font-family:Archivo,system-ui,sans-serif;text-transform:uppercase;line-height:.84;letter-spacing:-.01em}
+
+/* bottles */
+.bottle{position:absolute;left:0;top:0;height:1000px;transform-origin:50% 50%;will-change:transform,filter,opacity}
+.bottle > div{position:absolute;inset:0}
+.bottle .part{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat}
+
+#glow{position:absolute;border-radius:50%;filter:blur(calc(18 * var(--u)));mix-blend-mode:screen;opacity:0}
+#orbitBack{position:absolute;overflow:visible}
+#orbitBack circle{fill:none;stroke:var(--ink);stroke-opacity:.35;stroke-width:1.3;stroke-dasharray:1.2 6.5;stroke-linecap:round}
+
+/* nav */
+#nav{position:absolute;left:0;right:0;top:0;height:calc(110 * var(--u));pointer-events:none}
+#nav .l{position:absolute;top:calc(36 * var(--u));left:calc(42 * var(--u));font-size:max(11px,calc(12 * var(--u)));pointer-events:auto}
+#nav .wm{position:absolute;top:calc(30 * var(--u));left:50%;transform:translateX(-50%);
+  font-weight:800;font-variation-settings:'wdth' 125;font-size:max(14px,calc(19 * var(--u)));letter-spacing:.06em;text-transform:uppercase;line-height:1}
+#menuBtn{position:fixed;top:calc(26 * var(--u));right:calc(30 * var(--u));z-index:30;display:flex;align-items:center;gap:calc(12 * var(--u));
+  background:none;border:0;padding:calc(10 * var(--u)) calc(12 * var(--u));cursor:pointer;pointer-events:auto;font-size:max(11px,calc(12 * var(--u)));
+  color:var(--ink);transition:color .3s}
+#menuBtn i{display:block;width:max(16px,calc(20 * var(--u)));height:max(6px,calc(7 * var(--u)));border-top:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transition:transform .3s}
+#menuBtn.light{color:var(--chill)}
+#menuBtn[aria-expanded="true"]{color:var(--chill)}
+#menuBtn[aria-expanded="true"] i{transform:scaleY(.25)}
+
+/* hero */
+#hTitle{font-weight:800;color:var(--ink);transform-origin:50% 100%}
+#hLine{font-size:max(11px,calc(13 * var(--u)));color:var(--ink)}
+#hLine .live{color:var(--juice)}
+
+/* orbit */
+#orbit .t{font-weight:900;font-variation-settings:'wdth' 62;font-size:max(40px,calc(92 * var(--u)))}
+#orbit .s{font-size:max(14px,calc(17 * var(--u)));font-weight:400;color:var(--ink2);letter-spacing:.01em}
+#orbit .co{font-size:max(11px,calc(13 * var(--u)));color:var(--ink)}
+.co b{display:inline-block;width:.5em;height:.5em;border-radius:50%;background:var(--juice);margin:0 .6em;vertical-align:.05em}
+
+/* carousel */
+#bigTrack{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform,opacity}
+#bigTrack span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font-weight:900;font-variation-settings:'wdth' 62;
+  text-transform:uppercase;line-height:.8;color:transparent;-webkit-text-stroke:1.4px rgba(238,241,240,.2)}
+#car{color:var(--chill)}
+#car .t{font-weight:800;font-variation-settings:'wdth' 125;font-size:max(13px,calc(15 * var(--u)));letter-spacing:.14em}
+#car .cnt{font-size:max(11px,calc(13 * var(--u)));color:rgba(238,241,240,.6)}
+#car .n{font-weight:900;font-variation-settings:'wdth' 100;font-size:max(26px,calc(40 * var(--u)));text-transform:uppercase;line-height:1;letter-spacing:.01em}
+#car .d{font-size:max(13px,calc(15 * var(--u)));line-height:1.4;color:rgba(238,241,240,.78);text-align:center;font-weight:400}
+#car .ctl{display:flex;align-items:center;gap:calc(80 * var(--u))}
+.arrow{width:max(36px,calc(44 * var(--u)));height:max(36px,calc(44 * var(--u)));border-radius:50%;border:1.2px solid rgba(238,241,240,.6);
+  background:transparent;display:grid;place-items:center;padding:0;cursor:pointer;transition:background .2s,border-color .2s}
+.arrow:hover:not(:disabled){background:rgba(238,241,240,.12);border-color:var(--chill)}
+.arrow svg{width:40%;height:40%}
+.arrow path{fill:none;stroke:var(--chill);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.arrow:disabled{opacity:.3;cursor:default}
+.btn{font-weight:700;font-variation-settings:'wdth' 112;font-size:max(12px,calc(13 * var(--u)));letter-spacing:.1em;text-transform:uppercase;line-height:1;
+  padding:calc(16 * var(--u)) calc(30 * var(--u));min-height:40px;border-radius:2px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+  transition:background .2s,color .2s,border-color .2s}
+.btn.light{background:var(--chill);color:var(--wine);border:1.5px solid var(--chill)}
+.btn.light:hover{background:var(--juice);border-color:var(--juice);color:var(--chill)}
+.btn.ink{background:var(--ink);color:var(--chill);border:1.5px solid var(--ink)}
+.btn.ink:hover{background:var(--juice);border-color:var(--juice)}
+
+/* story */
+#storyVid{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:30% 50%;opacity:0;display:block}
+#wmPatch{position:absolute;background:#E7DAC9;border-radius:50%;filter:blur(6px);opacity:0}
+#storyText{position:absolute;left:55.5%;top:20%;width:min(38vw,calc(540 * var(--u)));color:var(--ink)}
+#storyText > *{will-change:transform,opacity}
+#storyText .eb{font-size:max(11px,calc(13 * var(--u)));color:var(--juice)}
+#storyText .t{font-weight:900;font-variation-settings:'wdth' 62;font-size:max(44px,calc(104 * var(--u)));margin:calc(16 * var(--u)) 0 0}
+#storyText p{font-size:max(14px,calc(17 * var(--u)));line-height:1.55;color:var(--ink2);max-width:calc(430 * var(--u));margin:calc(24 * var(--u)) 0 0}
+#storyText .stats{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;column-gap:calc(44 * var(--u));margin-top:calc(34 * var(--u));
+  padding-top:calc(24 * var(--u));border-top:1px solid rgba(43,10,16,.18)}
+#storyText .num{font-weight:800;font-variation-settings:'wdth' 125;font-size:max(30px,calc(54 * var(--u)));line-height:1}
+#storyText .lab{font-size:max(10px,calc(11 * var(--u)));color:var(--ink2);margin-top:calc(8 * var(--u))}
+#storyText .btn{margin-top:calc(36 * var(--u));pointer-events:auto}
+#storyText .fine{font-size:max(9px,calc(10 * var(--u)));color:var(--ink2);opacity:.75;margin-top:calc(26 * var(--u));line-height:1.5;white-space:normal}
+
+/* section indicator */
+#sec{position:absolute;left:calc(42 * var(--u));bottom:calc(30 * var(--u));display:flex;align-items:center;gap:calc(14 * var(--u));
+  font-size:max(10px,calc(12 * var(--u)));color:var(--ink);opacity:0;transition:color .4s}
+#sec.light{color:var(--chill)}
+#sec .bars{display:flex;gap:4px}
+#sec .bars i{display:block;width:max(14px,calc(18 * var(--u)));height:2px;background:currentColor;opacity:.25;transition:opacity .3s}
+#sec .bars i.on{opacity:1}
+
+/* menu */
+#menu{position:fixed;inset:0;z-index:20;background:var(--ink);color:var(--chill);display:flex;flex-direction:column;justify-content:center;
+  padding:0 calc(120 * var(--u));visibility:hidden;opacity:0;transition:opacity .35s,visibility 0s .35s}
+#menu.open{visibility:visible;opacity:1;transition:opacity .35s}
+#menu ol{list-style:none;margin:0;padding:0}
+#menu li + li{margin-top:calc(10 * var(--u))}
+#menu button{background:none;border:0;padding:calc(4 * var(--u)) 0;cursor:pointer;display:flex;align-items:baseline;gap:calc(24 * var(--u));text-align:left}
+#menu .mt{font-weight:900;font-variation-settings:'wdth' 62;font-size:max(48px,calc(120 * var(--u)));text-transform:uppercase;line-height:.9;transition:font-variation-settings .35s,color .2s}
+#menu button:hover .mt,#menu button:focus-visible .mt{font-variation-settings:'wdth' 125;color:var(--juice)}
+#menu .ms{font-size:max(10px,calc(12 * var(--u)));opacity:.6}
+#menu .fine{position:absolute;left:calc(120 * var(--u));bottom:calc(40 * var(--u));font-size:max(10px,calc(11 * var(--u)));opacity:.55}
+
+html.m #storyVid{height:54%}
+html.m #storyText{left:7vw;right:7vw;width:auto;top:56%}
+html.m #storyText .t{font-size:13vw;margin-top:8px}
+html.m #storyText p{max-width:none;margin-top:12px}
+html.m #storyText .stats{margin-top:16px;padding-top:14px}
+html.m #storyText .btn{margin-top:18px}
+html.m #storyText .fine{margin-top:12px}
+html.m #car .ctl{gap:12vw}
+html.m #car .d{white-space:normal;width:84vw}
+html.m #menu{padding:0 8vw}
+html.m #menu .fine{left:8vw}
+
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg" class="layer"></div>
+  <img id="heroImg" class="layer" alt="" src="raw/cut/hero-poster.webp" decoding="async">
+  <canvas id="heroCv" class="layer" style="visibility:hidden"></canvas>
+  <div id="heroText" class="layer">
+    <div class="abs dot" id="hLine">Pomegranate · nothing added · <span class="live" id="hLive">pressing frames</span></div>
+    <h1 class="abs disp" id="hTitle">Cold-pressed</h1>
+  </div>
+  <div id="story" class="layer" style="visibility:hidden" aria-hidden="true">
+    <video id="storyVid" muted loop playsinline preload="none"></video>
+    <div id="wmPatch"></div>
+  </div>
+  <canvas id="dissA" class="layer" style="visibility:hidden"></canvas>
+  <div id="big" class="layer" style="visibility:hidden" aria-hidden="true"><div id="bigTrack"></div></div>
+  <div id="glow"></div>
+  <svg id="orbitBack" style="visibility:hidden" aria-hidden="true"><circle/></svg>
+  <div id="bottles" class="layer"></div>
+  <div id="orbit" class="layer" style="visibility:hidden">
+    <h2 class="abs disp t" id="oT">Pomegranate.</h2>
+    <div class="abs s" id="oS">One fruit, pressed, bottled and chilled.</div>
+    <div class="abs dot co" data-dot="after">Antioxidant powerhouse<b></b></div>
+    <div class="abs dot co" data-dot="before"><b></b>Not from concentrate</div>
+    <div class="abs dot co" data-dot="after">No added sugar<b></b></div>
+    <div class="abs dot co" data-dot="before"><b></b>No artificial colours</div>
+    <div class="abs dot co" data-dot="before"><b></b>Cold-pressed</div>
+  </div>
+  <div id="chunks" class="layer" style="visibility:hidden" aria-hidden="true"></div>
+  <canvas id="dissB" class="layer" style="visibility:hidden"></canvas>
+  <div id="car" class="layer" style="visibility:hidden">
+    <h2 class="abs t" id="cT">PICK YOUR PRESS</h2>
+    <div class="abs dot cnt" id="cCount"></div>
+    <div class="abs n" id="cN"></div>
+    <div class="abs d" id="cD"></div>
+    <div class="abs ctl" id="cC">
+      <button class="arrow" id="prev" aria-label="Previous flavour"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
+      <button class="btn light">Add to basket</button>
+      <button class="arrow" id="next" aria-label="Next flavour"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
+    </div>
+  </div>
+  <div id="storyUI" class="layer" style="visibility:hidden">
+    <div id="storyText">
+      <div class="dot eb">Pressed · bottled · chilled</div>
+      <h2 class="disp t">Pressed,<br>not processed</h2>
+      <p>Fresh fruit, cold-pressed soon after it arrives. No heat, no added sugar and nothing from concentrate, so every bottle tastes the way the fruit did.</p>
+      <div class="stats">
+        <div><div class="num">0g</div><div class="dot lab">Added sugar</div></div>
+        <div><div class="num">0</div><div class="dot lab">Artificial colours</div></div>
+        <div><div class="num">0</div><div class="dot lab">Concentrate</div></div>
+      </div>
+      <button class="btn ink">Shop the range</button>
+      <div class="dot fine">Concept project · Ruby Press is a fictional brand</div>
+    </div>
+  </div>
+  <div id="nav">
+    <div class="l dot">EN / HI</div>
+    <div class="wm">Ruby Press</div>
+  </div>
+  <div id="sec" class="dot" aria-hidden="true"><span class="bars"><i></i><i></i><i></i><i></i></span><span id="secName"></span></div>
+</div>
+<button id="menuBtn" class="dot" aria-expanded="false" aria-controls="menu"><span id="menuLabel">Menu</span><i></i></button>
+<nav id="menu" aria-label="Sections">
+  <ol>
+    <li><button data-go="0"><span class="mt">The press</span><span class="dot ms">Watch it pressed</span></button></li>
+    <li><button data-go="2"><span class="mt">Inside</span><span class="dot ms">What's in the bottle</span></button></li>
+    <li><button data-go="3"><span class="mt">Flavours</span><span class="dot ms">Pick your press</span></button></li>
+    <li><button data-go="story"><span class="mt">Story</span><span class="dot ms">Pressed, not processed</span></button></li>
+  </ol>
+  <div class="dot fine">Concept project · Ruby Press is a fictional brand</div>
+</nav>
+
+<script>
+(() => {
+/* ───────────── content ───────────── */
+const VID = { A:'raw/hero-a.mp4', B:'ruby/hero-b.mp4', story:'ruby/story.mp4' };
+const FLAVOURS = [
+  { name:'Pomegranate', desc:'Pure pomegranate, cold-pressed. Nothing added, never from concentrate.',
+    img:'ruby/cut/bottle-pomegranate.webp', aspect:362 / 714, cap:.0994, glow:'#C8102E', ink:'#FF8A97' },
+  { name:'Life', desc:'Strawberry, blueberry and banana in a fruit and vegetable smoothie.',
+    img:'ruby/cut/bottle-life.webp', aspect:321 / 961, cap:.0989, glow:'#A3286A', ink:'#F7A8C8' },
+  { name:'Valencia Orange', desc:'Valencia oranges, pressed for a bright, sweet, sunny glass.',
+    img:'ruby/cut/bottle-orange.webp', aspect:493 / 1619, cap:.080, glow:'#F08A1C', ink:'#FFB45C' },
+  { name:'Alphonso Mango', desc:'Thick, golden Alphonso mango in an easy fruit drink.',
+    img:'ruby/cut/bottle-mango.webp', aspect:595 / 1738, cap:.0875, glow:'#E8A317', ink:'#FFD166' },
+];
+const N = FLAVOURS.length;
+const E = 3 + N - 1;              // last carousel state
+const TMAX = E + 1;               // story
+const DUR = [1.2, 1.8, 1.6, ...Array(N - 1).fill(.75), 2.0];
+const C = { hero:'#E8DCC8', white:'#EEF1F0', orbit:'#F2D9D6', dark:'#1C0609', story:'#E7DAC9' };
+const SPLIT = .6;
+const SECTIONS = ['The press', 'Inside', 'Flavours', 'Story'];
+
+/* hero frame (clips are 1280×720). Clip B ends on the bottle at x 548–733, base y 665. */
+const FW = 1280, FH = 720;
+const HERO_BOTTLE = { cx:640.5 / FW, base:665 / FH, w:192 / FW };
+const WM = { x:1160 / FW, y:600 / FH, r:30 / FH };   // generator watermark in the story clip
+
+const CHUNKS = [
+  { img:'raw/cut/pom-quarter.webp', aspect:498 / 441, x:-.62, y:-.6, rot:14 },
+  { img:'raw/cut/strawberry.webp', aspect:451 / 472, x:.6, y:-.62, rot:-22 },
+  { img:'raw/cut/blueberries.webp', aspect:428 / 392, x:.98, y:.1, rot:8 },
+  { img:'raw/cut/arils.webp', aspect:598 / 406, x:.66, y:.66, rot:-12 },
+  { img:'raw/cut/banana.webp', aspect:443 / 431, x:-.7, y:.62, rot:18 },
+];
+const CALLOUT_D = [[-1.14, -.5], [1.05, -.78], [-1.12, .5], [1.13, .42], [.5, 1.02]];
+const CALLOUT_M = [[-.48, -1.32], [.52, -1.16], [-.5, 1.2], [.5, 1.36], [0, 1.56]];
+
+/* ───────────── math ───────────── */
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+const easeOutQuart = t => 1 - Math.pow(1 - t, 4);
+const easeInOutCubic = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const easeOutBack = (t, s) => 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2);
+const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const mix = (a, b, t) => { const x = hex(a), y = hex(b); return `rgb(${Math.round(lerp(x[0], y[0], t))},${Math.round(lerp(x[1], y[1], t))},${Math.round(lerp(x[2], y[2], t))})`; };
+const interp = (arr, x) => { x = Math.max(0, x); const i = Math.min(arr.length - 2, Math.floor(x)); return lerp(arr[i], arr[i + 1], clamp(x - i)); };
+const $ = id => document.getElementById(id);
+function S(el, prop, val) { const c = el._s || (el._s = {}); if (c[prop] !== val) { c[prop] = val; el.style[prop] = val; } }
+const vis = (el, on) => S(el, 'visibility', on ? 'visible' : 'hidden');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ───────────── state ───────────── */
+let VW = 0, VH = 0, U = 1, uM = 1, mobile = false, DPR = 1;
+const hf = { dx:0, dy:0, dw:0, dh:0 };
+let heroP = 0, heroTarget = 0, T = 0, Tt = 0, jumping = false, menuOpen = false;
+
+function stepT(dt) {
+  if (T === Tt) { jumping = false; return; }
+  const dir = Tt > T ? 1 : -1;
+  const si = dir > 0 ? Math.floor(T) : Math.ceil(T) - 1;
+  const d = (reduced ? .25 : DUR[clamp(si, 0, DUR.length - 1)]) / (jumping ? 3.5 : 1);
+  const bound = dir > 0 ? Math.floor(T) + 1 : Math.ceil(T) - 1;
+  let n = T + dir * dt / d;
+  n = dir > 0 ? Math.min(n, bound, Tt) : Math.max(n, bound, Tt);
+  if (Math.abs(n - Math.round(n)) < 1e-6) n = Math.round(n);
+  T = n;
+}
+
+/* ───────────── input ───────────── */
+let lastWheel = 0, peak = 0, lastStep = -1e9, queued = 0, queuedAt = 0, heroMomentum = false, lastDir = 0;
+const isCar = (a, b) => a >= 3 && a <= E && b >= 3 && b <= E;
+const gapFor = dir => isCar(T, T + dir) ? 1100 : 350;
+function doStep(dir, now) {
+  const to = Math.round(T) + dir;
+  if (to < 0 || to > TMAX) return;
+  if (to === 0) heroTarget = .97;
+  Tt = to; lastStep = now;
+}
+function tryStep(dir, now) {
+  if ((dir > 0 && Tt >= TMAX) || (dir < 0 && Tt <= 0 && T <= 0)) return;
+  if (T === Tt && T !== 0 && now - lastStep >= gapFor(dir)) { doStep(dir, now); queued = 0; }
+  else if (!(T === 0 && Tt === 0)) { queued = dir; queuedAt = now; }
+}
+function processQueue(now) {
+  if (!queued) return;
+  if (now - queuedAt > 1600 || (T === 0 && Tt === 0)) { queued = 0; return; }
+  if (T === Tt && now - lastStep >= gapFor(queued)) { const d = queued; queued = 0; doStep(d, now); }
+}
+function handoff(now) {
+  if (T === 0 && Tt === 0 && heroTarget >= 1 && heroP > .985 && lastDir > 0) { Tt = 1; lastStep = now; heroMomentum = true; queued = 0; }
+}
+addEventListener('wheel', e => {
+  e.preventDefault();
+  if (menuOpen) return;
+  let dy = e.deltaY; if (e.deltaMode === 1) dy *= 40; else if (e.deltaMode === 2) dy *= VH;
+  const now = performance.now(), ad = Math.abs(dy);
+  if (!ad) return;
+  const gap = now - lastWheel > 180, spike = ad > Math.max(14, 1.8 * peak);
+  peak = Math.max(peak * .9, ad); lastWheel = now;
+  if (gap) heroMomentum = false;
+  const dir = Math.sign(dy);
+  if (T === 0 && Tt === 0) { lastDir = dir; heroTarget = clamp(heroTarget + dy / 2400); handoff(now); return; }
+  const sustained = !heroMomentum && ad > 8 && now - lastStep > 1500;
+  if (gap || spike || sustained) tryStep(dir, now);
+}, { passive:false });
+let touchY = null, touchAcc = 0, touchStepped = false;
+addEventListener('touchstart', e => { touchY = e.touches[0].clientY; touchAcc = 0; touchStepped = false; }, { passive:false });
+addEventListener('touchmove', e => {
+  e.preventDefault(); if (touchY == null || menuOpen) return;
+  const y = e.touches[0].clientY, dy = touchY - y; touchY = y; const now = performance.now();
+  if (T === 0 && Tt === 0) { if (dy) lastDir = Math.sign(dy); heroTarget = clamp(heroTarget + dy * 2.4 / 2400); handoff(now); touchStepped = Tt === 1; return; }
+  touchAcc += dy;
+  if (!touchStepped && Math.abs(touchAcc) > 70) { touchStepped = true; tryStep(Math.sign(touchAcc), now); }
+}, { passive:false });
+addEventListener('touchend', () => { touchY = null; });
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && menuOpen) { setMenu(false); return; }
+  if (menuOpen) return;
+  const fwd = ['ArrowDown', 'PageDown', ' ', 'Spacebar'].includes(e.key), back = ['ArrowUp', 'PageUp'].includes(e.key);
+  if (!fwd && !back) return;
+  if (e.key === ' ' && e.target.closest && e.target.closest('button')) return;
+  e.preventDefault();
+  const now = performance.now(), dir = fwd ? 1 : -1;
+  if (T === 0 && Tt === 0) {
+    lastDir = dir;
+    if (dir > 0 && heroTarget >= 1 && heroP > .985) { Tt = 1; lastStep = now; return; }
+    heroTarget = clamp(heroTarget + dir * .16); return;
+  }
+  tryStep(dir, now);
+});
+$('prev').addEventListener('click', () => { if (T === Tt && T > 3 && T <= E) { Tt = T - 1; lastStep = performance.now(); } });
+$('next').addEventListener('click', () => { if (T === Tt && T >= 3 && T < E) { Tt = T + 1; lastStep = performance.now(); } });
+
+/* menu: jump straight to a section (transitions play at 3.5× speed on the way) */
+const menu = $('menu'), menuBtn = $('menuBtn');
+function setMenu(open) {
+  menuOpen = open; menu.classList.toggle('open', open);
+  menuBtn.setAttribute('aria-expanded', open); $('menuLabel').textContent = open ? 'Close' : 'Menu';
+  if (open) menu.querySelector('button').focus(); else menuBtn.focus();
+}
+menuBtn.addEventListener('click', () => setMenu(!menuOpen));
+menu.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
+  const g = b.dataset.go, to = g === 'story' ? TMAX : +g;
+  queued = 0;
+  if (to === 0) { heroTarget = 0; if (T !== 0 || Tt !== 0) { Tt = 0; jumping = true; } }
+  else if (T === 0 && Tt === 0 && to > 0) { heroP = heroTarget = 1; Tt = to; jumping = true; }
+  else { Tt = to; jumping = Math.abs(to - T) > 1; }
+  lastStep = performance.now();
+  setMenu(false);
+}));
+
+/* ───────────── pixel dissolves ───────────── */
+class Dissolve {
+  constructor(cv) { this.cv = cv; this.ctx = cv.getContext('2d'); this.key = ''; this.on = false; }
+  resize() {
+    this.cv.width = VW; this.cv.height = VH;
+    const cs = this.cs = Math.max(9, Math.round(.012 * VW));
+    this.cols = Math.ceil(VW / cs); this.rows = Math.ceil(VH / cs);
+    const n = this.cols * this.rows, r = this.rand = new Float32Array(n);
+    let s = 7; for (let i = 0; i < n; i++) { s = (s * 16807) % 2147483647; r[i] = s / 2147483647; }
+    this.key = '';
+  }
+  draw(p, color, cx, cy) {
+    if (reduced) p = p < .5 ? 0 : 1;
+    if (!(p > 0)) { if (this.on) { vis(this.cv, false); this.on = false; this.key = ''; } return; }
+    if (!this.on) { vis(this.cv, true); this.on = true; }
+    const key = `${p.toFixed(4)}|${color}|${cx | 0}|${cy | 0}`;
+    if (key === this.key) return; this.key = key;
+    const { ctx, cs, cols, rows, rand } = this;
+    ctx.clearRect(0, 0, VW, VH); ctx.fillStyle = color;
+    if (p >= 1) { ctx.fillRect(0, 0, VW, VH); return; }
+    const maxd = Math.max(Math.hypot(cx, cy), Math.hypot(VW - cx, cy), Math.hypot(cx, VH - cy), Math.hypot(VW - cx, VH - cy));
+    ctx.beginPath();
+    for (let r = 0; r < rows; r++) { const y = r * cs, dy = y + cs / 2 - cy;
+      for (let c = 0; c < cols; c++) { const x = c * cs, dx = x + cs / 2 - cx;
+        if (.6 * Math.sqrt(dx * dx + dy * dy) / maxd + .4 * rand[r * cols + c] < p) ctx.rect(x, y, cs + 1, cs + 1); } }
+    ctx.fill();
+  }
+}
+const dissA = new Dissolve($('dissA')), dissB = new Dissolve($('dissB'));
+
+/* ───────────── DOM ───────────── */
+const bg = $('bg'), heroImg = $('heroImg'), heroCv = $('heroCv'), heroCtx = heroCv.getContext('2d'), heroText = $('heroText');
+const hTitle = $('hTitle'), hLine = $('hLine'), hLive = $('hLive');
+const glow = $('glow'), ring = $('orbitBack'), ringC = ring.querySelector('circle');
+const orbitL = $('orbit'), chunksL = $('chunks'), carL = $('car'), storyL = $('story'), storyUI = $('storyUI'), storyVid = $('storyVid'), wmPatch = $('wmPatch');
+const bigL = $('big'), bigTrack = $('bigTrack'), secEl = $('sec'), secName = $('secName'), secBars = [...secEl.querySelectorAll('.bars i')];
+const nav = $('nav'), oT = $('oT'), oS = $('oS'), callouts = [...orbitL.querySelectorAll('.co')];
+const cT = $('cT'), cCount = $('cCount'), cN = $('cN'), cD = $('cD'), cC = $('cC'), prevB = $('prev'), nextB = $('next');
+const storyEls = (() => { const st = $('storyText'), s = st.querySelectorAll('.stats > div');
+  return [st.querySelector('.eb'), st.querySelector('.t'), st.querySelector('p'), s[0], s[1], s[2], st.querySelector('.btn'), st.querySelector('.fine')]; })();
+
+const bigWords = FLAVOURS.map(f => { const s = document.createElement('span'); s.textContent = f.name; bigTrack.appendChild(s); return s; });
+const mkImg = (parent, src) => { const d = document.createElement('div'); d.className = 'img'; d.style.backgroundImage = `url(${src})`; parent.appendChild(d); return d; };
+const chunkEls = CHUNKS.map(c => mkImg(chunksL, c.img));
+const bottles = FLAVOURS.map(f => {
+  const el = document.createElement('div'); el.className = 'bottle'; el.style.width = 1000 * f.aspect + 'px'; el.style.display = 'none';
+  const body = document.createElement('div'); body.className = 'part';
+  body.style.backgroundImage = `url(${f.img})`; body.style.clipPath = `inset(${f.cap * 100}% 0 0 0)`;
+  const capWrap = document.createElement('div');
+  const cap = document.createElement('div'); cap.className = 'part';
+  cap.style.backgroundImage = `url(${f.img})`; cap.style.clipPath = `inset(0 0 ${(1 - f.cap) * 100}% 0)`;
+  capWrap.appendChild(cap); el.append(body, capWrap); $('bottles').appendChild(el);
+  return { el, capWrap, f };
+});
+
+function reveal(el, p, dy, blur, base = '') {
+  const e = easeOutCubic(clamp(p));
+  S(el, 'opacity', e.toFixed(3));
+  S(el, 'transform', `${base} translateY(${((1 - e) * dy * Math.max(U, .6)).toFixed(2)}px)`);
+  const b = (1 - e) * blur; S(el, 'filter', b > .05 ? `blur(${b.toFixed(2)}px)` : 'none');
+}
+function place(el, x, y, w, h, rot = 0, sc = 1) {
+  S(el, 'width', w.toFixed(1) + 'px'); S(el, 'height', h.toFixed(1) + 'px');
+  S(el, 'transform', `translate(${(x - w / 2).toFixed(2)}px,${(y - h / 2).toFixed(2)}px) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(4)})`);
+}
+
+/* ───────────── poses ───────────── */
+const orbitPose = () => mobile ? { x:VW / 2, y:.4 * VH, h:260 * uM, rz:-15 } : { x:VW / 2, y:.44 * VH, h:420 * U, rz:-15 };
+const carPose = () => mobile ? { x:VW / 2, y:.42 * VH, h:270 * uM, rz:0 } : { x:VW / 2, y:.45 * VH, h:360 * U, rz:0 };
+function heroPose() {   // the label bottle takes the video bottle's footprint: same centre, base and body width
+  const w = HERO_BOTTLE.w * hf.dw, h = w / FLAVOURS[0].aspect, base = hf.dy + HERO_BOTTLE.base * hf.dh;
+  return { x:hf.dx + HERO_BOTTLE.cx * hf.dw, y:base - h / 2, h, rz:0 };
+}
+const lerpPose = (a, b, t) => ({ x:lerp(a.x, b.x, t), y:lerp(a.y, b.y, t), h:lerp(a.h, b.h, t), rz:lerp(a.rz, b.rz, t) });
+const SLOT_D = [0, .2, .34, .45, .53, .6], SLOT_M = [0, .62, 1.05, 1.4, 1.7, 2.0].map(v => v * .55);
+const SCALES = [1, .66, .62, .58, .55, .52];
+
+function carState() {
+  if (T >= E) return { frac:1, pos:N - 1 };
+  const k = Math.min(Math.floor(T - 3), N - 2), frac = clamp(T - 3 - k);
+  return { frac, pos:k + easeOutQuart(frac) };
+}
+
+function computeBottles() {
+  const out = FLAVOURS.map(() => ({ vis:false }));
+  if (T <= 0 || T > E + .45) return out;
+  if (T <= 1) {
+    const p = heroPose(), lp = seg(T, .45, .85);
+    out[0] = { vis:true, ...p, op:easeOutCubic(seg(T, 0, .3)), capVis:T >= .45, lift:(1 - easeOutBack(lp, 1.15)) * ((p.y + p.h) / p.h + .2), b:1, sx:1 };
+    return out;
+  }
+  if (T <= 2) { out[0] = { vis:true, ...lerpPose(heroPose(), orbitPose(), easeInOutCubic(seg(T, 1, 1.4))), op:1, capVis:true, lift:0, b:1, sx:1 }; return out; }
+  const cp = carPose(), slots = mobile ? SLOT_M : SLOT_D;
+  const { frac, pos } = T < 3 ? { frac:0, pos:0 } : carState();
+  for (let i = 0; i < N; i++) {
+    const d = i - pos, ad = Math.abs(d), sg = Math.sign(d), sc = interp(SCALES, ad);
+    let x = cp.x + sg * interp(slots, ad) * VW;
+    const h = cp.h * sc, y = cp.y - (1 - sc) * cp.h * .06;
+    let rz = -sg * (12 * Math.min(ad, 1) + 2 * Math.max(ad - 1, 0));
+    if (ad < .5 && T >= 3 && T < E) rz += Math.sin(2 * Math.PI * frac) * (1 - frac) * 5;
+    const b = Math.max(.18, lerp(1, .38, clamp(ad)) - .04 * Math.max(ad - 1, 0));
+    let sx = T >= 3 && T < E ? 1 - .3 * Math.sin(Math.PI * frac) : 1, v = true;   // 2D stand-in for a turn
+    if (T < 3 && i > 0) {
+      const e = easeOutQuart(clamp(seg(T, 2.3, 3) * 1.3 - .06 * i));
+      x += (1 - e) * .75 * VW; sx = 1 - .5 * Math.sin(Math.PI * (1 - e)); v = e > 0;
+    }
+    out[i] = { vis:v, x, y, h, rz, op:1, capVis:true, lift:0, b, sx };
+  }
+  if (T < 3) out[0] = { vis:true, ...lerpPose(orbitPose(), cp, easeInOutCubic(seg(T, 2.2, 2.8))), op:1, capVis:true, lift:0, b:1, sx:1 };
+  return out;
+}
+
+function updateBottles() {
+  const st = computeBottles(), layerOp = 1 - seg(T, E + .25, E + .45);
+  bottles.forEach((bt, i) => {
+    const s = st[i], on = !!s.vis && layerOp > 0;
+    S(bt.el, 'display', on ? 'block' : 'none');
+    if (!on) return;
+    const sc = s.h / 1000, w = 1000 * bt.f.aspect;
+    S(bt.el, 'transform', `translate(${(s.x - w / 2).toFixed(2)}px,${(s.y - 500).toFixed(2)}px) rotate(${s.rz.toFixed(2)}deg) scale(${(sc * s.sx).toFixed(4)},${sc.toFixed(4)})`);
+    S(bt.el, 'opacity', (s.op * layerOp).toFixed(3));
+    S(bt.el, 'filter', s.b < .999 ? `brightness(${s.b.toFixed(3)})` : 'none');
+    vis(bt.capWrap, s.capVis);
+    S(bt.capWrap, 'transform', `translateY(${(-s.lift * 1000).toFixed(1)}px)`);
+  });
+}
+
+/* ───────────── hero video pipeline ───────────── */
+const frames = { A:[], B:[] }, counts = { A:96, B:96 };
+const bmpCache = new Map(), decoding = new Set();
+let heroDrawn = -1, heroLayoutKey = '', firstFrameShown = false;
+const ENC_SRC = `
+let cv=null,ctx=null;
+self.onmessage=async e=>{const {clip,idx,bmp}=e.data;
+  try{ if(!cv){cv=new OffscreenCanvas(bmp.width,bmp.height);ctx=cv.getContext('2d',{willReadFrequently:true});}
+  ctx.drawImage(bmp,0,0);bmp.close();
+  if(clip==='B')ctx.drawImage(cv,1048,568,64,64,1128,568,64,64); /* clip B carries a generator watermark; clip A is clean */
+  const blob=await cv.convertToBlob({type:'image/jpeg',quality:.85});
+  self.postMessage({clip,idx,blob});}catch(err){self.postMessage({clip,idx,err:String(err)});}
+};`;
+
+const WORKER_SRC = `
+const encs=[];let rr=0;
+const u32=(b,o)=>((b[o]<<24)|(b[o+1]<<16)|(b[o+2]<<8)|b[o+3])>>>0;
+const s4=(b,o)=>String.fromCharCode(b[o],b[o+1],b[o+2],b[o+3]);
+function boxes(b,s,e){const out=[];let o=s;while(o+8<=e){let size=u32(b,o),h=8;const t=s4(b,o+4);
+  if(size===1){size=u32(b,o+8)*4294967296+u32(b,o+12);h=16;}else if(size===0)size=e-o;
+  if(size<h||o+size>e)break;out.push({t,s:o,h:o+h,e:o+size});o+=size;}return out;}
+const kid=(b,box,t)=>boxes(b,box.h,box.e).find(k=>k.t===t);
+function path(b,box,ts){let c=box;for(const t of ts){c=c&&kid(b,c,t);}return c;}
+function findMoov(b){for(let i=4;i+8<b.length;i++){if(b[i]===0x6d&&b[i+1]===0x6f&&b[i+2]===0x6f&&b[i+3]===0x76){
+  const s=i-4,size=u32(b,s);if(size>=16&&s+size<=b.length&&s4(b,s+12)==='mvhd')return{t:'moov',s,h:s+8,e:s+size};}}return null;}
+const hx=n=>n.toString(16).padStart(2,'0');
+function parseMoov(b,moov){
+  const traks=boxes(b,moov.h,moov.e).filter(k=>k.t==='trak');
+  for(const tr of traks){const mdia=kid(b,tr,'mdia');if(!mdia)continue;const hdlr=kid(b,mdia,'hdlr');
+    if(!hdlr||s4(b,hdlr.h+8)!=='vide')continue;
+    const mdhd=kid(b,mdia,'mdhd');const ts=b[mdhd.h]===1?u32(b,mdhd.h+20):u32(b,mdhd.h+12);
+    const stbl=path(b,mdia,['minf','stbl']);
+    const stsd=kid(b,stbl,'stsd');const ent=boxes(b,stsd.h+8,stsd.e)[0];
+    const w=(b[ent.h+24]<<8)|b[ent.h+25],h=(b[ent.h+26]<<8)|b[ent.h+27];
+    const subs=boxes(b,ent.h+78,ent.e);let codec,desc;
+    const avcC=subs.find(k=>k.t==='avcC'),hvcC=subs.find(k=>k.t==='hvcC');
+    if(avcC){const p=avcC.h;codec=ent.t+'.'+hx(b[p+1])+hx(b[p+2])+hx(b[p+3]);desc=b.slice(avcC.h,avcC.e);}
+    else if(hvcC){const p=hvcC.h,b1=b[p+1],sp=b1>>6,tier=(b1>>5)&1,idc=b1&31;let cf=u32(b,p+2),rv=0;
+      for(let i=0;i<32;i++){rv=(rv<<1)|(cf&1);cf>>>=1;}rv>>>=0;const lvl=b[p+12];
+      const cons=Array.from(b.slice(p+6,p+12));while(cons.length&&!cons[cons.length-1])cons.pop();
+      codec=ent.t+'.'+['','A','B','C'][sp]+idc+'.'+rv.toString(16)+'.'+(tier?'H':'L')+lvl+(cons.length?'.'+cons.map(x=>x.toString(16)).join('.'):'');
+      desc=b.slice(hvcC.h,hvcC.e);}
+    else throw new Error('unsupported sample entry '+ent.t);
+    const stsz=kid(b,stbl,'stsz');const fixed=u32(b,stsz.h+4),n=u32(b,stsz.h+8);const sizes=new Array(n);
+    for(let i=0;i<n;i++)sizes[i]=fixed||u32(b,stsz.h+12+i*4);
+    const stco=kid(b,stbl,'stco'),co64=kid(b,stbl,'co64');const chunks=[];
+    if(stco){const c=u32(b,stco.h+4);for(let i=0;i<c;i++)chunks.push(u32(b,stco.h+8+i*4));}
+    else{const c=u32(b,co64.h+4);for(let i=0;i<c;i++)chunks.push(u32(b,co64.h+8+i*8)*4294967296+u32(b,co64.h+12+i*8));}
+    const stsc=kid(b,stbl,'stsc');const sc=[];const scn=u32(b,stsc.h+4);
+    for(let i=0;i<scn;i++)sc.push([u32(b,stsc.h+8+i*12)-1,u32(b,stsc.h+12+i*12)]);
+    const offs=new Array(n);let s=0;
+    for(let i=0;i<sc.length&&s<n;i++){const nx=i+1<sc.length?sc[i+1][0]:chunks.length;
+      for(let c=sc[i][0];c<nx&&s<n;c++){let off=chunks[c];for(let k=0;k<sc[i][1]&&s<n;k++){offs[s]=off;off+=sizes[s];s++;}}}
+    const stts=kid(b,stbl,'stts');const dts=new Array(n);let t=0;s=0;
+    for(let i=0,c=u32(b,stts.h+4);i<c;i++){const cnt=u32(b,stts.h+8+i*8),dl=u32(b,stts.h+12+i*8);for(let k=0;k<cnt&&s<n;k++){dts[s++]=t;t+=dl;}}
+    const pts=dts.slice();const ctts=kid(b,stbl,'ctts');
+    if(ctts){s=0;for(let i=0,c=u32(b,ctts.h+4);i<c;i++){const cnt=u32(b,ctts.h+8+i*8),o=u32(b,ctts.h+12+i*8)|0;for(let k=0;k<cnt&&s<n;k++){pts[s]+=o;s++;}}}
+    const stss=kid(b,stbl,'stss');let sync=null;
+    if(stss){sync=new Uint8Array(n);for(let i=0,c=u32(b,stss.h+4);i<c;i++)sync[u32(b,stss.h+8+i*4)-1]=1;}
+    return{codec,desc,w,h,ts,n,sizes,offs,dts,pts,sync,dur:Math.round(t/n*1e6/ts)};
+  }
+  throw new Error('no video track');
+}
+async function runClip(c){
+  if(typeof VideoDecoder==='undefined')throw new Error('no WebCodecs');
+  let len=0,mb=null,mv=null,full=null;
+  try{const r=await fetch(c.url,{method:'HEAD'});len=+r.headers.get('content-length')||0;}catch(e){}
+  if(len>0){try{const ts=Math.max(0,len-262144);const r=await fetch(c.url,{headers:{Range:'bytes='+ts+'-'+(len-1)}});
+    const ab=new Uint8Array(await r.arrayBuffer());
+    if(r.status===206){mb=ab;mv=findMoov(ab);}else if(r.status===200)full=ab;}catch(e){}}
+  if(!mv&&!full)full=new Uint8Array(await (await fetch(c.url)).arrayBuffer());
+  if(full){mb=full;mv=boxes(full,0,full.length).find(k=>k.t==='moov');if(!mv)throw new Error('no moov');}
+  const I=parseMoov(mb,mv);
+  const cfg={codec:I.codec,description:I.desc,codedWidth:I.w,codedHeight:I.h};
+  const sup=await VideoDecoder.isConfigSupported(cfg);if(!sup.supported)throw new Error('codec unsupported '+I.codec);
+  const order=[...Array(I.n).keys()].sort((a,b)=>I.pts[a]-I.pts[b]);
+  const tsUs=I.pts.map(p=>Math.round(p*1e6/I.ts));const map=new Map();order.forEach((si,r)=>map.set(tsUs[si],r));
+  self.postMessage({type:'meta',clip:c.id,count:I.n});
+  let inflight=0,failed=null,wake=null,handled=0;const ping=()=>{if(wake){const w=wake;wake=null;w();}};
+  const dec=new VideoDecoder({output:async f=>{const idx=map.get(f.timestamp);
+      try{const bmp=await createImageBitmap(f,{resizeWidth:1280,resizeHeight:720,resizeQuality:'high'});f.close();
+        encs[rr++%encs.length].postMessage({clip:c.id,idx,bmp},[bmp]);}catch(e){try{f.close();}catch(_){}}
+      inflight--;handled++;ping();},
+    error:e=>{failed=e;ping();}});
+  dec.configure(cfg);
+  // data
+  let buf,base,recv=0,done=false;
+  if(full){buf=full;base=0;recv=full.length;done=true;}
+  else{let lo=Infinity,hi=0;for(let i=0;i<I.n;i++){lo=Math.min(lo,I.offs[i]);hi=Math.max(hi,I.offs[i]+I.sizes[i]);}
+    const r=await fetch(c.url,{headers:{Range:'bytes='+lo+'-'+(hi-1)}});
+    if(r.status===206){base=lo;buf=new Uint8Array(hi-lo);}else{base=0;buf=new Uint8Array(Math.max(len,hi));}
+    (async()=>{const rd=r.body.getReader();for(;;){const{done:d,value}=await rd.read();if(d)break;
+      if(recv+value.length>buf.length){const nb=new Uint8Array(recv+value.length);nb.set(buf.subarray(0,recv));buf=nb;}
+      buf.set(value,recv);recv+=value.length;ping();}done=true;ping();})().catch(e=>{failed=e;ping();});}
+  const sleep=ms=>new Promise(r=>{wake=r;setTimeout(()=>{if(wake===r)wake=null;r();},ms);});
+  for(let i=0;i<I.n;i++){
+    const end=I.offs[i]+I.sizes[i]-base;
+    while(recv<end){if(failed)throw failed;if(done)throw new Error('truncated');await sleep(1000);}
+    let waited=0;while(inflight>=12&&!failed&&waited<6){await sleep(50);waited++;}
+    if(failed)throw failed;
+    dec.decode(new EncodedVideoChunk({type:(!I.sync||I.sync[i])?'key':'delta',timestamp:tsUs[i],duration:I.dur,data:buf.subarray(I.offs[i]-base,end)}));
+    inflight++;
+  }
+  await dec.flush();
+  while(inflight>0&&!failed)await sleep(50);
+  dec.close();
+  if(failed)throw failed;
+}
+self.onmessage=async e=>{const d=e.data;if(d.type!=='start')return;
+  for(let i=0;i<3;i++){const w=new Worker(d.encURL);w.onmessage=ev=>{if(ev.data.blob)self.postMessage({type:'frame',...ev.data});};encs.push(w);}
+  for(const c of d.clips){try{await runClip(c);self.postMessage({type:'done',clip:c.id});}
+    catch(err){self.postMessage({type:'fail',clip:c.id,msg:String(err&&err.message||err)});}}
+};`;
+
+
+async function fallbackClip(id, url) {
+  const v = document.createElement('video');
+  v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
+  await new Promise((res, rej) => { v.addEventListener('loadedmetadata', res, { once:true }); v.addEventListener('error', rej, { once:true }); });
+  const fps = 24, n = Math.max(1, Math.round(v.duration * fps));
+  frames[id] = []; counts[id] = n; bmpCache.clear(); heroDrawn = -1;
+  const cv = document.createElement('canvas'); cv.width = FW; cv.height = FH; const cx = cv.getContext('2d');
+  const grab = idx => new Promise(r => { cx.drawImage(v, 0, 0, FW, FH); if (id === 'B') cx.drawImage(cv, 1048, 568, 64, 64, 1128, 568, 64, 64);
+    cv.toBlob(b => { if (b && !frames[id][idx]) frames[id][idx] = b; r(); }, 'image/jpeg', .88); });
+  if ('requestVideoFrameCallback' in v) {
+    v.playbackRate = 2;
+    await new Promise(res => {
+      const cb = (now, md) => { grab(Math.min(n - 1, Math.round(md.mediaTime * fps))); if (!v.ended) v.requestVideoFrameCallback(cb); };
+      v.requestVideoFrameCallback(cb); v.onended = res; v.play().catch(res);
+    });
+  }
+  for (let i = 0; i < n; i++) if (!frames[id][i]) {
+    v.currentTime = Math.min(v.duration - .001, (i + .5) / fps);
+    await new Promise(r => v.addEventListener('seeked', r, { once:true }));
+    await grab(i);
+  }
+}
+
+function startHeroPipeline() {
+  const fallbackAll = () => fallbackClip('A', VID.A).catch(() => {}).then(() => fallbackClip('B', VID.B)).catch(() => {});
+  if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined' || typeof VideoDecoder === 'undefined') { fallbackAll(); return; }
+  try {
+    const encURL = URL.createObjectURL(new Blob([ENC_SRC], { type:'text/javascript' }));
+    const w = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], { type:'text/javascript' })));
+    w.onmessage = e => {
+      const d = e.data;
+      if (d.type === 'meta') counts[d.clip] = d.count;
+      else if (d.type === 'frame') frames[d.clip][d.idx] = d.blob;
+      else if (d.type === 'fail') { console.warn('hero clip', d.clip, 'falling back:', d.msg); fallbackClip(d.clip, VID[d.clip]).catch(err => console.warn(err)); }
+    };
+    w.onerror = () => fallbackAll();
+    const abs = p => new URL(p, location.href).href;
+    w.postMessage({ type:'start', encURL, clips:[{ id:'A', url:abs(VID.A) }, { id:'B', url:abs(VID.B) }] });
+  } catch (err) { fallbackAll(); }
+}
+
+const totalFrames = () => counts.A + counts.B;
+const frameIndex = p => p < SPLIT ? Math.round(p / SPLIT * (counts.A - 1)) : counts.A + Math.round((p - SPLIT) / (1 - SPLIT) * (counts.B - 1));
+const blobAt = g => g < counts.A ? frames.A[g] : frames.B[g - counts.A];
+
+/* loading state shown in the hero's dot-matrix line */
+let readyFrames = 0, framesDone = false;
+const countTimer = setInterval(() => {
+  readyFrames = frames.A.filter(Boolean).length + frames.B.filter(Boolean).length;
+  const tot = totalFrames();
+  if (readyFrames >= tot) { framesDone = true; clearInterval(countTimer); hLive.textContent = 'Scroll to press ↓'; }
+  else hLive.textContent = `Pressing frames ${String(readyFrames).padStart(3, '0')}/${tot}`;
+}, 120);
+
+function requestBitmaps(gCur, gTgt) {
+  const dir = gTgt >= gCur ? 1 : -1, ahead = Math.min(28, Math.abs(gTgt - gCur)), tot = totalFrames();
+  const want = [];
+  for (let k = 0; k <= ahead; k++) want.push(gCur + dir * k);
+  want.push(gCur - dir, gCur - 2 * dir);
+  if (!blobAt(gCur)) for (let r = 1; r < tot; r++) {
+    if (gCur - r >= 0 && blobAt(gCur - r)) { want.unshift(gCur - r); break; }
+    if (gCur + r < tot && blobAt(gCur + r)) { want.unshift(gCur + r); break; }
+  }
+  for (const g of want) {
+    if (decoding.size >= 10) break;
+    if (g < 0 || g >= tot || bmpCache.has(g) || decoding.has(g)) continue;
+    const b = blobAt(g); if (!b) continue;
+    decoding.add(g);
+    createImageBitmap(b).then(bmp => { decoding.delete(g); bmpCache.set(g, bmp); evict(); }).catch(() => decoding.delete(g));
+  }
+  function evict() {
+    if (bmpCache.size <= 40) return;
+    const keep = new Set(want);
+    const ks = [...bmpCache.keys()].filter(k => !keep.has(k) && k !== heroDrawn).sort((a, b) => Math.abs(b - gCur) - Math.abs(a - gCur));
+    while (bmpCache.size > 40 && ks.length) { const k = ks.shift(); bmpCache.get(k).close(); bmpCache.delete(k); }
+  }
+}
+
+/* signature: the headline is squeezed by the press as the fruit splits (variable width 125 → 62) */
+function updateHeroType() {
+  const on = T <= 0;
+  vis(heroText, on);
+  if (!on) return;
+  const sq = easeInOutCubic(seg(heroP, 0, .38));
+  const wd = lerp(125, 62, sq), wg = lerp(760, 900, sq);
+  S(hTitle, 'fontVariationSettings', `'wdth' ${wd.toFixed(1)}, 'wght' ${wg.toFixed(0)}`);
+  const tOp = 1 - seg(heroP, .34, .46);
+  S(hTitle, 'opacity', tOp.toFixed(3));
+  S(hTitle, 'transform', `translateX(-50%) scaleY(${(1 - .08 * sq).toFixed(4)})`);
+  S(hLine, 'opacity', (1 - seg(heroP, .02, .12)).toFixed(3));
+}
+
+function updateHero() {
+  const show = T < .45;
+  vis(heroCv, show && firstFrameShown);
+  vis(heroImg, show);   // poster stays underneath, so a canvas reset never flashes blank
+  if (!show) return;
+  const last = totalFrames() - 1;
+  const gCur = T > 0 ? last : clamp(frameIndex(heroP), 0, last);
+  const gTgt = T > 0 ? last : clamp(frameIndex(heroTarget), 0, last);
+  requestBitmaps(gCur, gTgt);
+  let best = -1, bd = Infinity;
+  if (bmpCache.has(gCur)) best = gCur;
+  else for (const k of bmpCache.keys()) { const d = Math.abs(k - gCur); if (d < bd) { bd = d; best = k; } }
+  if (best < 0) return;
+  const lk = `${VW}|${VH}|${mobile}`;
+  if (best === heroDrawn && lk === heroLayoutKey) return;
+  heroDrawn = best; heroLayoutKey = lk;
+  const ctx = heroCtx;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (mobile) { ctx.fillStyle = C.hero; ctx.fillRect(0, 0, VW, VH); }
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(bmpCache.get(best), hf.dx, hf.dy, hf.dw, hf.dh);
+  if (mobile) {
+    const [r, g, b] = hex(C.hero);
+    const top = ctx.createLinearGradient(0, hf.dy, 0, hf.dy + 90);
+    top.addColorStop(0, `rgba(${r},${g},${b},1)`); top.addColorStop(1, `rgba(${r},${g},${b},0)`);
+    ctx.fillStyle = top; ctx.fillRect(0, hf.dy - 2, VW, 92);
+    const bt = ctx.createLinearGradient(0, hf.dy + hf.dh - 90, 0, hf.dy + hf.dh);
+    bt.addColorStop(0, `rgba(${r},${g},${b},0)`); bt.addColorStop(1, `rgba(${r},${g},${b},1)`);
+    ctx.fillStyle = bt; ctx.fillRect(0, hf.dy + hf.dh - 90, VW, 92);
+  }
+  if (!firstFrameShown) { firstFrameShown = true; vis(heroCv, true); }
+}
+
+/* ───────────── layout ───────────── */
+const M = {};
+function layout() {
+  VW = innerWidth; VH = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2);
+  U = Math.min(VW / 1440, VH / 900); uM = Math.min(VW / 390, VH / 844);
+  mobile = VW < 820 && VH > VW;
+  document.documentElement.style.setProperty('--u', U + 'px');
+  document.documentElement.classList.toggle('m', mobile);
+  if (mobile) { const s = Math.min(1.9 * VW, 1.15 * VH) / FW; hf.dw = FW * s; hf.dh = FH * s; hf.dx = (VW - hf.dw) / 2; hf.dy = .44 * VH - hf.dh / 2; }
+  else { const s = Math.max(VW / FW, VH / FH); hf.dw = FW * s; hf.dh = FH * s; hf.dx = (VW - hf.dw) / 2; hf.dy = (VH - hf.dh) / 2; }
+  heroCv.width = Math.round(VW * DPR); heroCv.height = Math.round(VH * DPR); heroDrawn = -1;
+  dissA.resize(); dissB.resize();
+
+  // hero headline: fit "COLD-PRESSED" at full width (wdth 125) to 92% of the screen
+  hTitle.style.fontVariationSettings = "'wdth' 125, 'wght' 760"; hTitle.style.fontSize = '100px'; hTitle.style.transform = 'none';
+  const fs = Math.min(100 * VW * .92 / hTitle.offsetWidth, VH * .24);
+  hTitle.style.fontSize = fs + 'px';
+  const pad = Math.max(18, 30 * U);
+  let tTop = VH - fs * .84 - pad;
+  if (mobile) tTop = Math.min(tTop, hf.dy + hf.dh + 26);
+  hTitle.style.left = VW / 2 + 'px'; hTitle.style.top = tTop + 'px';
+  hLine.style.left = VW / 2 + 'px'; hLine.style.top = (tTop - hLine.offsetHeight - Math.max(12, 18 * U)) + 'px';
+  hLine.style.transform = 'translateX(-50%)';
+
+  // story watermark patch (story clip is object-fit: cover, positioned 30% 50%)
+  const sh = mobile ? .54 * VH : VH, ss = Math.max(VW / FW, sh / FH), sw = FW * ss, sdh = FH * ss;
+  const sx0 = (VW - sw) * .3, sy0 = (sh - sdh) * .5, wr = WM.r * sdh;
+  Object.assign(wmPatch.style, { left:(sx0 + WM.x * sw - wr) + 'px', top:(sy0 + WM.y * sdh - wr) + 'px', width:2 * wr + 'px', height:2 * wr + 'px' });
+
+  // orbit
+  const op = orbitPose(), r = op.h * (mobile ? .62 : .64);
+  ring.setAttribute('width', 2 * r + 4); ring.setAttribute('height', 2 * r + 4);
+  ringC.setAttribute('cx', r + 2); ringC.setAttribute('cy', r + 2); ringC.setAttribute('r', r);
+  ring.style.left = (op.x - r - 2) + 'px'; ring.style.top = (op.y - r - 2) + 'px';
+  const cw = mobile ? 58 * uM : 88 * U;
+  M.chunks = CHUNKS.map(c => ({ x:op.x + c.x * r, y:op.y + c.y * r, w:cw, h:cw / c.aspect }));
+  const oTop = op.y + r + (mobile ? .66 * r : 44 * U);
+  oT.style.left = oS.style.left = op.x + 'px'; oT.style.top = oTop + 'px';
+  oS.style.top = (oTop + oT.offsetHeight + 10 * Math.max(U, .6)) + 'px';
+  callouts.forEach((el, i) => {
+    const P = mobile ? CALLOUT_M[i] : CALLOUT_D[i], ax = op.x + P[0] * r, ay = op.y + P[1] * r, w = el.offsetWidth;
+    el.style.left = (mobile ? clamp(ax - w / 2, 8, VW - 8 - w) : el.dataset.dot === 'after' ? ax - w : ax) + 'px';
+    el.style.top = ay + 'px';
+  });
+
+  // carousel
+  const cp = carPose(), mu = Math.max(U, .6);
+  for (const el of [cT, cCount, cN, cD, cC]) el.style.left = VW / 2 + 'px';
+  cT.style.top = (mobile ? .08 : .085) * VH + 'px';
+  M.nTop = cp.y + cp.h / 2 + (mobile ? 28 : 40) * Math.max(U, .55); M.mu = mu;
+  cCount.style.top = (M.nTop) + 'px';
+  cN.style.top = (M.nTop + cCount.offsetHeight + 10 * mu) + 'px';
+  layoutCarText();
+  glow.style.width = 1.1 * cp.h + 'px'; glow.style.height = .28 * cp.h + 'px';
+  glow.style.left = (cp.x - .55 * cp.h) + 'px'; glow.style.top = (cp.y + .47 * cp.h - .14 * cp.h) + 'px';
+  const bigFs = mobile ? .3 * VW : Math.min(.4 * VH, .22 * VW);
+  bigWords.forEach(s => { s.style.fontSize = bigFs + 'px'; });
+  M.bigGap = Math.max(VW, Math.max(...bigWords.map(s => s.offsetWidth)) + .25 * VW);
+  bigWords.forEach((s, i) => { s.style.left = (i * M.bigGap) + 'px'; });
+  bigTrack.style.top = cp.y + 'px';
+  for (const el of document.querySelectorAll('#stage *')) el._s = {};
+  bgKey = '';
+}
+function layoutCarText() {
+  const nTop = parseFloat(cN.style.top) || 0;
+  cD.style.top = (nTop + cN.offsetHeight + 12 * M.mu) + 'px';
+  cC.style.top = (nTop + cN.offsetHeight + 12 * M.mu + cD.offsetHeight + 24 * M.mu) + 'px';
+}
+
+/* ───────────── per-frame UI ───────────── */
+let bgKey = '', curFlavour = -1, storyStarted = false, storyPlaying = false, curSec = -1;
+function stageColor() {
+  if (T <= .45) return C.hero;
+  if (T <= 1) return C.white;
+  if (T <= 2.35) return mix(C.white, C.orbit, easeOutCubic(seg(T, 1, 1.15)));
+  if (T <= E + .45) return C.dark;
+  return C.story;
+}
+function setFlavour(i) {
+  if (i === curFlavour) return; curFlavour = i;
+  cN.textContent = FLAVOURS[i].name; cD.textContent = FLAVOURS[i].desc;
+  cCount.textContent = `Flavour ${String(i + 1).padStart(2, '0')} of ${String(N).padStart(2, '0')}`;
+  layoutCarText();
+  S(cN, 'color', FLAVOURS[i].ink);
+}
+
+function updateUI(time) {
+  const col = stageColor(); if (col !== bgKey) { bgKey = col; bg.style.background = col; }
+  const nOp = 1 - seg(T, 0, .3);
+  S(nav, 'opacity', nOp.toFixed(3)); vis(nav, nOp > 0);
+  const dark = T > 2.35 && T <= E + .45;
+  menuBtn.classList.toggle('light', dark);
+
+  // section indicator
+  const sOp = seg(T, .3, .6) * (mobile ? 1 - seg(T, E + .4, E + .6) : 1);   // phones: story copy needs the bottom edge
+  S(secEl, 'opacity', sOp.toFixed(3)); vis(secEl, sOp > 0);
+  secEl.classList.toggle('light', dark);
+  const si = T < 1.5 ? 0 : T < 2.5 ? 1 : T < E + .5 ? 2 : 3;
+  if (si !== curSec) { curSec = si; secName.textContent = SECTIONS[si]; secBars.forEach((b, i) => b.classList.toggle('on', i === si)); }
+
+  if (T > 0 && T < .45) { const p = heroPose(); dissA.draw(easeInOutCubic(seg(T, 0, .45)), C.white, p.x, p.y); }
+  else if (T > 2 && T < 2.35) { const p = orbitPose(); dissA.draw(easeInOutCubic(seg(T, 2, 2.35)), C.dark, p.x, p.y); }
+  else dissA.draw(0);
+  if (T > E && T < E + .45) { const p = carPose(); dissB.draw(easeInOutCubic(seg(T, E, E + .45)), C.story, p.x, p.y); }
+  else dissB.draw(0);
+
+  // orbit
+  const orbOn = T > 1 && T < 2.35;
+  vis(orbitL, orbOn); vis(chunksL, orbOn); vis(ring, orbOn);
+  if (orbOn) {
+    const lf = 1 - seg(T, 2, 2.2);
+    S(orbitL, 'opacity', lf.toFixed(3)); S(chunksL, 'opacity', lf.toFixed(3));
+    S(ring, 'opacity', (easeOutCubic(seg(T, 1.1, 1.4)) * lf).toFixed(3));
+    // the title un-squeezes as it arrives: the press releasing
+    const tp = easeOutCubic(seg(T, 1.05, 1.55));
+    reveal(oT, tp, 0, 0, 'translateX(-50%)');
+    S(oT, 'fontVariationSettings', `'wdth' ${lerp(125, 62, tp).toFixed(1)}`);
+    reveal(oS, seg(T, 1.2, 1.6), 12, 0, 'translateX(-50%)');
+    callouts.forEach((el, i) => reveal(el, seg(T, 1.22 + .12 * i, 1.48 + .12 * i), 0, 4, 'translateY(-50%)'));
+    const t = time / 1000, bob = 4 * Math.max(U, .6);
+    chunkEls.forEach((el, i) => {
+      const p = seg(T, 1.12 + .05 * i, 1.35 + .05 * i), c = M.chunks[i];
+      const sc = lerp(.6, 1, easeOutBack(p, 1.6)), rot = CHUNKS[i].rot + (reduced ? 0 : Math.sin(1.6 * t + i) * 4);
+      place(el, c.x, c.y + (reduced ? 0 : Math.sin(2.1 * t + 1.7 * i) * bob), c.w, c.h, rot, sc);
+      S(el, 'opacity', easeOutCubic(p).toFixed(3));
+    });
+  }
+
+  // carousel
+  const carOn = T > 2.3 && T < E + .5;
+  vis(carL, carOn);
+  const gOp = seg(T, 2.5, 3) * (1 - seg(T, E, E + .3));
+  S(glow, 'opacity', gOp.toFixed(3)); vis(glow, gOp > 0);
+  vis(bigL, gOp > 0);
+  if (carOn || gOp > 0) {
+    const out = 1 - seg(T, E, E + .25);
+    const { frac, pos } = T < 3 ? { frac:0, pos:0 } : carState();
+    // giant outlined name track slides a full screen per flavour, behind the bottles
+    S(bigL, 'opacity', gOp.toFixed(3));
+    S(bigTrack, 'transform', `translateX(${(VW / 2 - pos * M.bigGap).toFixed(1)}px)`);
+    if (carOn) {
+      reveal(cT, seg(T, 2.55, 2.95) * out, 14, 0, 'translateX(-50%)');
+      const tOp = seg(T, 2.65, 3) * out * (1 - (T >= 3 && T < E ? Math.sin(Math.PI * frac) : 0));
+      for (const el of [cCount, cN, cD]) { S(el, 'opacity', tOp.toFixed(3)); S(el, 'transform', `translateX(-50%) translateY(${((1 - tOp) * 10).toFixed(2)}px)`); }
+      setFlavour(clamp(Math.round(pos), 0, N - 1));
+      reveal(cC, seg(T, 2.7, 3.05) * out, 14, 0, 'translateX(-50%)');
+      S(cC, 'pointerEvents', T >= 3 && T <= E ? 'auto' : 'none');
+      prevB.disabled = Math.round(Tt) <= 3; nextB.disabled = Math.round(Tt) >= E;
+    }
+    const a = Math.floor(pos), b = Math.min(N - 1, Math.ceil(pos));
+    S(glow, 'background', `radial-gradient(closest-side, ${mix(FLAVOURS[a].glow, FLAVOURS[b].glow, pos - a)}, transparent)`);
+  }
+
+  // story
+  const stOn = T > E + .4;
+  vis(storyL, stOn); vis(storyUI, stOn);
+  if (stOn) {
+    if (!storyStarted) { storyStarted = true; storyVid.src = VID.story; }
+    if (!storyPlaying) { storyPlaying = true; storyVid.play().catch(() => {}); }
+    const vo = easeOutCubic(seg(T, E + .45, E + .7));
+    S(storyVid, 'opacity', vo.toFixed(3)); S(wmPatch, 'opacity', vo.toFixed(3));
+    reveal(storyEls[0], seg(T, E + .52, E + .75), 10, 0);
+    const st = easeOutCubic(seg(T, E + .55, E + .85));   // title releases from the press too
+    reveal(storyEls[1], st, 0, 0);
+    S(storyEls[1], 'fontVariationSettings', `'wdth' ${lerp(125, 62, st).toFixed(1)}`);
+    for (let i = 2; i < storyEls.length; i++) reveal(storyEls[i], seg(T, E + .6 + .035 * (i - 2), E + .8 + .03 * (i - 2)), 16, 0);
+  } else if (storyPlaying) { storyPlaying = false; storyVid.pause(); }
+}
+
+/* ───────────── loop ───────────── */
+let lastT = performance.now();
+function frame(now) {
+  const dt = Math.min(.1, (now - lastT) / 1000); lastT = now;
+  processQueue(now);
+  stepT(dt);
+  if (T === 0 && Tt === 0) {
+    heroP += (heroTarget - heroP) * (1 - Math.exp(-7 * dt));
+    if (Math.abs(heroTarget - heroP) < 1e-4) heroP = heroTarget;
+    handoff(now);
+  }
+  updateHero();
+  updateHeroType();
+  updateBottles();
+  updateUI(now);
+  requestAnimationFrame(frame);
+}
+addEventListener('resize', layout);
+layout();
+document.fonts && document.fonts.ready.then(layout);
+requestAnimationFrame(frame);
+startHeroPipeline();
+
+window.__rp = { get T() { return T; }, set Tt(v) { Tt = v; }, get heroP() { return heroP; }, set heroTarget(v) { heroTarget = v; }, frames, counts };
+})();
+</script>
+</body>
+</html>
